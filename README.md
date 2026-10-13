@@ -1,3 +1,5 @@
+Notice: This repo has been superseded by https://github.com/kcook98765/kodi-lab
+
 # Kodi MCP Service (service.kodi_mcp)
 
 Kodi-resident HTTP bridge service for MCP development workflows.
