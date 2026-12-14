@@ -1,4 +1,4 @@
-Notice: This repo has been superseded by https://github.com/kcook98765/kodi-lab
+> **Project status:** [Kodi Lab](https://github.com/kcook98765/kodi-lab) is the main development project and the recommended starting point for new setups. This repository remains open for maintenance of the original standalone Kodi MCP add-on.
 
 # Kodi MCP Service (service.kodi_mcp)
 
