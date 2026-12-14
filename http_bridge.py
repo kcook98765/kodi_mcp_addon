@@ -13,9 +13,12 @@ import glob
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import shutil
+
+import subtitle_overlay
 import sqlite3
 import stat
 import threading
@@ -1993,6 +1996,37 @@ class KodiBridgeHandler(BaseHTTPRequestHandler):
 
             result, status = self._gui_action((payload or {}).get("action"))
             self._write_json(result, status=status)
+            return
+
+        if parsed.path == "/gui/subtitle":
+            payload, error = self._read_json_body()
+            if error:
+                self._write_json({"error": error}, status=400)
+                return
+            if not isinstance(payload, dict):
+                self._write_json({"error": "subtitle request must be an object"}, status=400)
+                return
+            lines = payload.get("lines")
+            if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
+                self._write_json({"error": "lines must be a list of strings"}, status=400)
+                return
+            ttl = payload.get("ttl", subtitle_overlay.DEFAULT_TTL)
+            if (type(ttl) not in (int, float) or not 0 < ttl <= subtitle_overlay.MAX_TTL
+                    or not math.isfinite(ttl)):
+                self._write_json({"error": "ttl must be between 0 and 60 seconds, excluding 0"}, status=400)
+                return
+            overlay = subtitle_overlay.get_overlay()
+            if not any(line.strip() for line in lines):
+                overlay.hide()
+                self._write_json({"status": "ok", "visible": False})
+                return
+            ok = overlay.show(lines, ttl=ttl)
+            self._write_json({"status": "ok" if ok else "error", "visible": ok}, status=200 if ok else 500)
+            return
+
+        if parsed.path == "/gui/subtitle/clear":
+            subtitle_overlay.get_overlay().hide()
+            self._write_json({"status": "ok", "visible": False})
             return
 
         if parsed.path == "/log/marker":
